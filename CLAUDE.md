@@ -29,17 +29,17 @@ This is a **Next.js 14 + TypeScript personal website/blog** that uses **Notion a
 ### Key Components
 
 **Blog System (`/src/pages/articles/`)**:
-- `index.tsx` - Article listing page with infinite scroll pagination
-- `[title].tsx` - Individual article pages with dynamic routing
+- `index.tsx` - Article listing page with a "load more" button (もっと読む)
+- `[slug].tsx` - Individual article pages with dynamic routing
 - `/api/articles/more.ts` - API endpoint for loading additional articles
 
-**Notion Integration (`/src/components/notion.tsx`)**:
+**Notion Integration (`/src/components/Notion.tsx`)**:
 - Central module for all Notion API interactions
 - Key functions: `getDatabase()`, `getPageTitle()`, `getPageDate()`, `getBlocks()`, `getOpeningSentence()`
 - Handles pagination, filtering by publish date, and content rendering
 - Supports OGP data fetching for link previews
 
-**Content Rendering (`/src/components/renderNotionBlock.tsx`)**:
+**Content Rendering (`/src/components/utils/renderNotionBlock.tsx`)**:
 - Converts Notion blocks to React components
 - Supports headings, paragraphs, images, lists, code blocks, bookmarks
 - Handles nested content and table of contents generation
@@ -51,7 +51,7 @@ This is a **Next.js 14 + TypeScript personal website/blog** that uses **Notion a
 ### Data Flow
 1. **Static Generation**: Uses `getStaticProps()` and `getStaticPaths()` for blog pages
 2. **Notion CMS**: Blog content fetched from Notion database via `@notionhq/client`
-3. **Pagination**: Client-side infinite scroll with server-side API endpoint
+3. **Pagination**: "Load more" button that calls the server-side API endpoint
 4. **Image Handling**: Blog images saved locally via `saveImageIfNeeded()`
 
 ### Environment Variables Required
