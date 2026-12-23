@@ -1,4 +1,4 @@
-import { Client, isNotionClientError } from '@notionhq/client'
+import { APIErrorCode, APIResponseError, Client } from '@notionhq/client'
 import { type OgObject } from 'open-graph-scraper/dist/lib/types.d'
 import type {
   QueryDatabaseResponse,
@@ -8,6 +8,28 @@ import type {
 const Notion = new Client({
   auth: process.env.NOTION_TOKEN,
 })
+
+const maxRetries = 5
+
+/// Notion APIのレート制限に当たったら、Retry-Afterの秒数だけ待って再試行する
+const withRetry = async <T,>(request: () => Promise<T>): Promise<T> => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await request()
+    } catch (error: unknown) {
+      const isRateLimited =
+        APIResponseError.isAPIResponseError(error) && error.code === APIErrorCode.RateLimited
+      if (!isRateLimited || attempt >= maxRetries) {
+        throw error
+      }
+      const headers = error.headers as { get(name: string): string | null }
+      const waitSeconds = Number(headers.get('retry-after')) || 2 ** attempt
+      // 並列に走るリクエストの再試行が同時に集中しないようにずらす
+      const jitter = Math.random() * 1000
+      await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000 + jitter))
+    }
+  }
+}
 
 export declare type NotionPage = Extract<QueryDatabaseResponse['results'][number], { properties: Record<string, any> }>
 type NotionBlock = Extract<ListBlockChildrenResponse['results'][number], { type: string }>
@@ -26,25 +48,31 @@ export type PaginatedDatabaseResponse = {
   nextCursor: string | null
 }
 
-/// Blog記事のデータベースを取得する
-export const getDatabase = async (databaseId: string) => {
-  try {
-    const response = await Notion.databases.query({
+const queryDatabase = async (databaseId: string) => {
+  const response = await withRetry(() =>
+    Notion.databases.query({
       database_id: databaseId,
     })
-    return response.results
-  } catch (error: unknown) {
-    if (isNotionClientError(error)) {
-      console.log(error.message)
-    }
-    return []
+  )
+  return response.results
+}
+
+let databaseCache: ReturnType<typeof queryDatabase> | undefined
+
+/// Blog記事のデータベースを取得する
+/// ビルド中は全記事ページから呼ばれるので、1度取得した結果を使い回す
+export const getDatabase = async (databaseId: string) => {
+  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+    return queryDatabase(databaseId)
   }
+  databaseCache ??= queryDatabase(databaseId)
+  return databaseCache
 }
 
 /// ページング対応でBlog記事のデータベースを取得する
 export const getDatabaseWithPagination = async (databaseId: string, startCursor?: string, pageSize: number = 100): Promise<PaginatedDatabaseResponse> => {
-  try {
-    const response = await Notion.databases.query({
+  const response = await withRetry(() =>
+    Notion.databases.query({
       database_id: databaseId,
       start_cursor: startCursor,
       page_size: pageSize,
@@ -55,20 +83,11 @@ export const getDatabaseWithPagination = async (databaseId: string, startCursor?
         },
       ],
     })
-    return {
-      results: response.results as NotionPage[],
-      hasMore: response.has_more,
-      nextCursor: response.next_cursor,
-    }
-  } catch (error: unknown) {
-    if (isNotionClientError(error)) {
-      console.log(error.message)
-    }
-    return {
-      results: [],
-      hasMore: false,
-      nextCursor: null,
-    }
+  )
+  return {
+    results: response.results as NotionPage[],
+    hasMore: response.has_more,
+    nextCursor: response.next_cursor,
   }
 }
 
@@ -116,7 +135,7 @@ export const isPublishDate = (page: NotionPage) => {
 }
 
 export const getPage = async (pageId: string) => {
-  const response = await Notion.pages.retrieve({ page_id: pageId })
+  const response = await withRetry(() => Notion.pages.retrieve({ page_id: pageId }))
   return response
 }
 
@@ -126,11 +145,13 @@ export const getOpeningSentence = async (blockId: string) => {
   let cursor: undefined | string = undefined
 
   while (true) {
-    const block = await Notion.blocks.children.list({
-      start_cursor: cursor,
-      block_id: blockId,
-      page_size: 10,
-    })
+    const block = await withRetry(() =>
+      Notion.blocks.children.list({
+        start_cursor: cursor,
+        block_id: blockId,
+        page_size: 10,
+      })
+    )
 
     for (const result of block.results) {
       if ('type' in result && result.type === 'paragraph') {
@@ -156,10 +177,12 @@ export const getBlocks = async (blockId: string) => {
   let cursor: undefined | string = undefined
 
   while (true) {
-    const blocksList = await Notion.blocks.children.list({
-      start_cursor: cursor,
-      block_id: blockId,
-    })
+    const blocksList = await withRetry(() =>
+      Notion.blocks.children.list({
+        start_cursor: cursor,
+        block_id: blockId,
+      })
+    )
     const extendNotionBlock = await Promise.all(
       blocksList.results.filter(
         (block): block is ExtendNotionBlock => {
