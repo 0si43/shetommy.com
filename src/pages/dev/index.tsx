@@ -12,6 +12,9 @@ export default function Dev() {
         <li>
           <Link href="/dev/fonts">Font Lab</Link>
         </li>
+        <li>
+          <Link href="/dev/homerun/index.html">Home Run (Three.js)</Link>
+        </li>
       </ul>
       <h1>プライバシーポリシー(WristCounter)</h1>
       <ul>
