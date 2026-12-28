@@ -1,8 +1,9 @@
 import styles from '../../styles/articles/post.module.css'
-import type { ExtendNotionBlock } from '../Notion'
+import type { DatabaseTable, ExtendNotionBlock } from '../Notion'
 import type { ImageSizeMap } from './saveImageIfNeeded'
 import type { RichTextItemResponse } from '@notionhq/client'
 import LinkCard, { AmazonCard } from '../LinkCard'
+import TweetEmbed, { getTweetId } from '../TweetEmbed'
 import { Fragment } from 'react'
 import Image from 'next/image'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
@@ -97,6 +98,12 @@ export const renderBlock = (
     case 'child_page':
       const childPageValue = block[type]
       return <p>{childPageValue.title}</p>
+    case 'child_database':
+      return block.databaseTable ? (
+        <DatabaseTableComponent table={block.databaseTable} />
+      ) : (
+        <p>{block.child_database.title}</p>
+      )
     case 'image':
       const imageValue = block.image
       const caption =
@@ -158,6 +165,19 @@ export const renderBlock = (
           {block.link_preview.url}
         </p>
       )
+    // OGP情報が取れていたら来ない
+    case 'embed': {
+      const embedUrl = block.embed.url
+      const tweetId = getTweetId(embedUrl)
+      if (tweetId) {
+        return <TweetEmbed id={tweetId} url={embedUrl} />
+      }
+      return (
+        <p>
+          <a href={embedUrl} target="_blank" rel="noopener noreferrer">{embedUrl}</a>
+        </p>
+      )
+    }
     case 'divider':
       return <hr></hr>
     case 'table_of_contents':
@@ -390,6 +410,31 @@ const TableComponent: React.FC<{ block: ExtendNotionBlock }> = ({ block }) => {
     </div>
   )
 }
+
+const DatabaseTableComponent = ({ table }: { table: DatabaseTable }) => (
+  <div className={styles.tableWrapper}>
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          {table.columns.map((column) => (
+            <th key={column} className={styles.tableHeader} scope="col">{column}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row) => (
+          <tr key={row.id}>
+            {row.cells.map((cell, index) => (
+              <td key={index} className={styles.tableCell}>
+                {typeof cell === 'string' ? cell : <TextComponent richTexts={cell} />}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)
 
 const TableOfContentsComponent = ({ tableOfContents }: { tableOfContents: ExtendNotionBlock[] }) => {
   if (tableOfContents.length === 0) {
