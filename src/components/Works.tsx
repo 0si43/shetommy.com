@@ -4,7 +4,8 @@ const works: CardItem[] = [
   {
     title: 'Talking Dogs',
     year: '2026',
-    description: '話題ベースでラフに交流するWebサービス',
+    description:
+      '話題ベースでラフに交流するWebサービス',
     link: 'https://talkingdogs.dev',
     image: '/talking_dogs.png',
     alt: "Talking Dogs' icon",
@@ -12,7 +13,8 @@ const works: CardItem[] = [
   {
     title: 'M-1 Timer',
     year: '2023',
-    description: '時計を見れないとき用のApple Watchタイマー',
+    description:
+      '時計を見れないときのタイムマネジメント用に。Apple Watchのアプリです',
     link: 'https://apps.apple.com/app/m-1-timer/id6474502299',
     image: '/m1_timer.png',
     alt: "M-1 Timer's app icon",
@@ -20,7 +22,8 @@ const works: CardItem[] = [
   {
     title: 'WristCounter',
     year: '2023',
-    description: 'Apple Watchのカウンターアプリ',
+    description:
+      'Apple Watchのカウンターアプリをつくりました',
     link: 'https://apps.apple.com/app/wristcounter-watch-app/id6448880587',
     image: '/wrist_counter.png',
     alt: "WristCounter's app icon",
@@ -28,7 +31,8 @@ const works: CardItem[] = [
   {
     title: 'shetommy.com',
     year: '2021',
-    description: 'このサイト。Next.jsで開発',
+    description:
+      'このWebサイトそのものです。Next.jsを使って開発しました',
     link: 'https://github.com/0si43/shetommy.com',
     image: '/profile.png',
     alt: 'Shetommy.com',
@@ -36,7 +40,8 @@ const works: CardItem[] = [
   {
     title: 'Pieces of Paper',
     year: '2020',
-    description: '紙に書く感覚を目指したノートアプリ',
+    description:
+      'はじめての個人開発。ノートアプリです。Apple Pencilで「紙にペンで書きこむ感覚」に限りなく近い操作感を目指しました',
     link: 'https://github.com/0si43/PiecesOfPaper',
     image: '/pieces_of_paper.png',
     alt: "Pieces of Paper's app icon",

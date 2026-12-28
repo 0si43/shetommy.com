@@ -25,8 +25,8 @@ export default function CardGrid({ items, imageType }: Props) {
             <Image
               src={image}
               alt={alt}
-              width={imageType === 'icon' ? 64 : 320}
-              height={imageType === 'icon' ? 64 : 168}
+              width={imageType === 'icon' ? 72 : 320}
+              height={imageType === 'icon' ? 72 : 168}
               className={`${styles.image} ${styles[imageType]}`}
             />
             <h3 className={styles.title}>{title}</h3>

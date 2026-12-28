@@ -1,11 +1,11 @@
 .main {
-  max-width: 1040px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 16px 32px;
 }
 
 .main h2 {
-  margin: 14px 0 8px;
+  margin: 28px 0 12px;
   font-size: 18px;
 }
 
@@ -23,7 +23,7 @@
   }
 
   .main h2 {
-    margin: 20px 0 10px;
+    margin: 32px 0 14px;
     font-size: 20px;
   }
 }
