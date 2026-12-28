@@ -1,21 +1,24 @@
 .row {
-  display: block;
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 0 -6px;
 }
 
-.button{
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin: 0 12px;
+  width: 36px;
+  height: 36px;
   fill: var(--primary-text-color);
-  border: 1px solid var(--border-color);
   border-radius: 8px;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.button svg {
+  width: 24px;
+  height: 24px;
 }
 
 .button:hover {
-  box-shadow: 0 4px 12px var(--hover-shadow-color);
-  transform: translateY(-2px);
+  background-color: var(--border-color);
 }

@@ -33,20 +33,32 @@ export const useAppearance = () => {
     }
   };
 
+  const getAppearanceIcon = (appearance: Appearance): string => {
+    switch (appearance) {
+      case Appearance.Auto:
+        return '⚙️';
+      case Appearance.Light:
+        return '☀️';
+      case Appearance.Dark:
+        return '🕶️';
+    }
+  };
+
   const getAppearanceLabel = (appearance: Appearance): string => {
     switch (appearance) {
       case Appearance.Auto:
-        return '⚙️ auto';
+        return '表示モード: 自動';
       case Appearance.Light:
-        return '☀️ light';
+        return '表示モード: ライト';
       case Appearance.Dark:
-        return '🕶️ dark';
+        return '表示モード: ダーク';
     }
   };
 
   return {
     appearance,
     changeAppearance,
+    getAppearanceIcon,
     getAppearanceLabel,
   };
 };

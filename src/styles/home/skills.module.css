@@ -1,21 +1,19 @@
 .skillRow {
   display: flex;
-  overflow: scroll;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .skill {
   fill: var(--primary-text-color);
-  margin: 16px;
-  padding: 0 16px 0 16px;
+  padding: 8px 14px;
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  gap: 8px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
-  box-shadow: 1px 0 4px 1px var(--shadow-color);
 }
 
 .skill p {
-  margin-left: 16px;
-  margin-right: 16px;
+  margin: 0;
 }

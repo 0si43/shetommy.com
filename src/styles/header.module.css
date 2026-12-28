@@ -1,57 +1,94 @@
 .header {
-  display: block;
-  padding: 0 0 16px 0;
-  text-align: center;
-  position: relative;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.navigationContainer button {
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 1040px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.siteName {
+  margin-right: auto;
+  font-weight: bold;
+}
+
+.siteName:hover {
+  text-decoration: none;
+}
+
+.navigation {
+  display: flex;
+  gap: 16px;
+  height: 100%;
+  font-size: 14px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--sub-text-color);
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+}
+
+.link:hover {
+  color: var(--primary-text-color);
+  text-decoration: none;
+}
+
+.link[aria-current='page'] {
+  color: var(--primary-text-color);
+  font-weight: bold;
+  border-bottom-color: var(--button-background-color);
+}
+
+.appearance button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font: inherit;
   background: none;
   border: none;
-  padding: 0 8px;
-  margin: 8px;
-  font: inherit;
+  border-radius: 8px;
   cursor: pointer;
-  outline: inherit;
-  color: inherit;
 }
 
-.active button {
-  color: var(--surface-text-color);
-  background-color: var(--button-background-color);
-  padding: 8px 16px;
-  border-radius: 16px;
-  box-shadow: 1px 0 4px 1px var(--shadow-color);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+.appearance button:hover {
+  background-color: var(--border-color);
 }
 
-.active:hover button,
-.active:focus button {
-  box-shadow: 0 4px 12px var(--hover-shadow-color);
-  transform: translateY(-2px);
+@media (min-width: 768px) {
+  .inner {
+    gap: 28px;
+    padding: 0 24px;
+  }
+
+  .navigation {
+    gap: 28px;
+    font-size: 16px;
+  }
 }
 
-.header .inactive button:hover {
-  text-decoration: underline;
-}
+/* 幅の狭いスマホでもヘッダーを1行に収める */
+@media (max-width: 359px) {
+  .inner,
+  .navigation {
+    gap: 8px;
+  }
 
-.actionButtonContainer button {
-  position: absolute;
-  top: 0;
-  right: 8px;
-  font: inherit;
-  color: var(--reverse-surface-text-color);
-  background-color: var(--system-background-color);
-  border: 1px solid var(--border-color);
-  padding: 8px;
-  border-radius: 16px;
-  box-shadow: 1px 0 4px 1px var(--shadow-color);
-  margin: 8px;
-  cursor: pointer;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
+  .inner {
+    padding: 0 12px;
+  }
 
-.actionButtonContainer:hover button {
-  box-shadow: 0 4px 12px var(--hover-shadow-color);
-  transform: translateY(-2px);
+  .siteName,
+  .navigation {
+    font-size: 13px;
+  }
 }

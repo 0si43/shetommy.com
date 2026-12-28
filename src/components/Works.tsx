@@ -1,88 +1,48 @@
-import Image from 'next/image'
-import styles from '../styles/home/works.module.css'
+import CardGrid, { type CardItem } from './CardGrid'
+
+const works: CardItem[] = [
+  {
+    title: 'Talking Dogs',
+    year: '2026',
+    description: '話題ベースでラフに交流するWebサービス',
+    link: 'https://talkingdogs.dev',
+    image: '/talking_dogs.png',
+    alt: "Talking Dogs' icon",
+  },
+  {
+    title: 'M-1 Timer',
+    year: '2023',
+    description: '時計を見れないとき用のApple Watchタイマー',
+    link: 'https://apps.apple.com/app/m-1-timer/id6474502299',
+    image: '/m1_timer.png',
+    alt: "M-1 Timer's app icon",
+  },
+  {
+    title: 'WristCounter',
+    year: '2023',
+    description: 'Apple Watchのカウンターアプリ',
+    link: 'https://apps.apple.com/app/wristcounter-watch-app/id6448880587',
+    image: '/wrist_counter.png',
+    alt: "WristCounter's app icon",
+  },
+  {
+    title: 'shetommy.com',
+    year: '2021',
+    description: 'このサイト。Next.jsで開発',
+    link: 'https://github.com/0si43/shetommy.com',
+    image: '/profile.png',
+    alt: 'Shetommy.com',
+  },
+  {
+    title: 'Pieces of Paper',
+    year: '2020',
+    description: '紙に書く感覚を目指したノートアプリ',
+    link: 'https://github.com/0si43/PiecesOfPaper',
+    image: '/pieces_of_paper.png',
+    alt: "Pieces of Paper's app icon",
+  },
+]
 
 export default function Works() {
-  return (
-    <>
-      <a className={styles.work} href="https://talkingdogs.dev">
-        <Image
-          src="/talking_dogs.png"
-          alt="Talking Dogs' icon"
-          width={100}
-          height={100}
-        />
-        <div className={styles.content}>
-          <p>Talking Dogs</p>
-          <p className={styles.subText}>2026</p>
-          <p className={styles.description}>
-            話題ベースでラフに交流するWebサービス
-          </p>
-        </div>
-      </a>
-
-      <a className={styles.work} href="https://apps.apple.com/app/m-1-timer/id6474502299">
-        <Image
-          src="/m1_timer.png"
-          alt="M-1 Timer's app icon"
-          width={100}
-          height={100}
-        />
-        <div className={styles.content}>
-          <p>M-1 Timer</p>
-          <p className={styles.subText}>2023</p>
-          <p className={styles.description}>
-            時計を見れないときのタイムマネジメント用に。Apple Watchのアプリです
-          </p>
-        </div>
-      </a>
-
-      <a className={styles.work} href="https://apps.apple.com/app/wristcounter-watch-app/id6448880587">
-        <Image
-          src="/wrist_counter.png"
-          alt="WristCounter's app icon"
-          width={100}
-          height={100}
-        />
-        <div className={styles.content}>
-          <p>WristCounter</p>
-          <p className={styles.subText}>2023</p>
-          <p className={styles.description}>
-            Apple Watchのカウンターアプリをつくりました
-          </p>
-        </div>
-      </a>
-
-      <a className={styles.work} href="https://github.com/0si43/shetommy.com">
-        <Image
-          src="/profile.png"
-          alt="Shetommy.com"
-          width={100}
-          height={100}
-        />
-        <div className={styles.content}>
-          <p>shetommy.com</p>
-          <p className={styles.subText}>2021</p>
-          <p className={styles.description}>
-            このWebサイトそのものです。Next.jsを使って開発しました
-          </p>
-        </div>
-      </a>
-
-      <a className={styles.work} href="https://github.com/0si43/PiecesOfPaper">
-        <Image
-          src="/pieces_of_paper.png"
-          alt="Pieces of Paper's app icon"
-          width={100}
-          height={100}
-        />
-        <div className={styles.content}>
-          <p>Pieces of Paper</p>
-          <p className={styles.subText}>2020</p>
-          <p className={styles.description}>
-            はじめての個人開発。ノートアプリです。Apple Pencilで「紙にペンで書きこむ感覚」に限りなく近い操作感を目指しました
-          </p>
-        </div>
-      </a>
-    </>
-  )
+  return <CardGrid items={works} imageType="icon" />
 }

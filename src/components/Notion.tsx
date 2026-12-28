@@ -91,6 +91,30 @@ export const getDatabaseWithPagination = async (databaseId: string, startCursor?
   }
 }
 
+export type LatestArticle = {
+  id: string
+  title: string
+  date: string
+}
+
+/// 公開済みの記事を新しい順にcount件返す
+export const getLatestArticles = async (databaseId: string, count: number): Promise<LatestArticle[]> => {
+  // タイトルのない記事を除いてもcount件に足りるように、多めに取得する
+  const { results } = await getDatabaseWithPagination(databaseId, undefined, count + 7)
+  return results
+    .filter((page) => isPublishDate(page) && getPageTitle(page) !== '')
+    .slice(0, count)
+    .map((page) => ({
+      id: page.id,
+      title: getPageTitle(page),
+      date: getPageDate(page).toLocaleDateString('ja-JP', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }),
+    }))
+}
+
 /// publish dateが設定されていないページをfilterする
 export const filterPages = (pages: NotionPage[]) => {
   return pages.filter((page) => page.properties['publish date'] !== null)
