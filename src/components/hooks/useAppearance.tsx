@@ -7,37 +7,28 @@ export enum Appearance {
 }
 
 export const useAppearance = () => {
-  const [appearance, setAppearance] = useState<Appearance>(Appearance.Auto);
+  // このフックはクライアントでのみ描画されるコンポーネントから使うので、初期値としてlocalStorageを読める
+  const [appearance, setAppearance] = useState<Appearance>(
+    () => (localStorage.getItem('preferAppearance') as Appearance | null) ?? Appearance.Auto
+  );
 
   useEffect(() => {
-    const storedAppearance = localStorage.getItem('preferAppearance')
-    switch (storedAppearance) {
-      case null:
-        setAppearance(Appearance.Auto);
-        document.documentElement.setAttribute('site-appearance', Appearance.Auto)
-        break;
-      default:
-        setAppearance(storedAppearance as Appearance);
-        document.documentElement.setAttribute('site-appearance', storedAppearance)
-    }
-  }, []);
+    document.documentElement.setAttribute('site-appearance', appearance)
+  }, [appearance]);
 
   const changeAppearance = () => {
     switch (appearance) {
       case Appearance.Auto:
         setAppearance(Appearance.Light);
         localStorage.setItem('preferAppearance', Appearance.Light);
-        document.documentElement.setAttribute('site-appearance', Appearance.Light);
         break;
       case Appearance.Light:
         setAppearance(Appearance.Dark);
         localStorage.setItem('preferAppearance', Appearance.Dark);
-        document.documentElement.setAttribute('site-appearance', Appearance.Dark);
         break;
       case Appearance.Dark:
         setAppearance(Appearance.Auto);
         localStorage.setItem('preferAppearance', Appearance.Auto);
-        document.documentElement.setAttribute('site-appearance', Appearance.Auto);
         break;
     }
   };

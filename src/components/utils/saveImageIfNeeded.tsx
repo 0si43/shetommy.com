@@ -48,8 +48,7 @@ const checkBlock = async (block: ExtendNotionBlock): Promise<ImageInfo | null> =
     const extension = blob.type.replace('image/', '')
 
     if (!isImageExist(block.id, extension)) {
-      const binary = (await blob.arrayBuffer()) as Uint8Array
-      const buffer = Buffer.from(binary)
+      const buffer = Buffer.from(await blob.arrayBuffer())
       await saveImage(buffer, block.id, extension)
     }
 

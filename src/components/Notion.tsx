@@ -31,7 +31,7 @@ const withRetry = async <T,>(request: () => Promise<T>): Promise<T> => {
   }
 }
 
-export declare type NotionPage = Extract<QueryDatabaseResponse['results'][number], { properties: Record<string, any> }>
+export declare type NotionPage = Extract<QueryDatabaseResponse['results'][number], { properties: Record<string, unknown> }>
 type NotionBlock = Extract<ListBlockChildrenResponse['results'][number], { type: string }>
 export type ExtendNotionBlock = NotionBlock & {
   // 番号付きリストの1階層目要素
@@ -205,7 +205,7 @@ export const getBlocks = async (blockId: string) => {
     cursor = next_cursor
   }
   // 番号付きリストの順序性を保つためにリスト1ブロック目に全てのブロックを保持させる
-  var numberedListItems: ExtendNotionBlock[] = []
+  let numberedListItems: ExtendNotionBlock[] = []
   blocks.forEach((block, index) => {
     if (block.type == 'numbered_list_item') {
       numberedListItems.push(block)

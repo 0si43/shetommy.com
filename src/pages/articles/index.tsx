@@ -6,14 +6,13 @@ import {
   getPageDate,
   getOpeningSentence,
   isPublishDate,
-  type NotionPage,
-  type PaginatedDatabaseResponse
+  type NotionPage
 } from '../../components/Notion'
 import styles from '../../styles/articles/index.module.css'
 import Footer from '../../components/Footer'
 
 import { useState } from 'react'
-import { InferGetStaticPropsType, GetStaticPropsContext } from 'next'
+import { InferGetStaticPropsType } from 'next'
 import Link from 'next/link'
 
 
@@ -30,7 +29,7 @@ type ArticleData = {
 
 type Props = InferGetStaticPropsType<typeof getStaticProps>
 
-export const getStaticProps = async (context: GetStaticPropsContext) => {
+export const getStaticProps = async () => {
   const pageSize = 10
   
   // ページング対応で記事を取得
