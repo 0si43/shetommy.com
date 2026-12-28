@@ -139,6 +139,22 @@ export const getPage = async (pageId: string) => {
   return response
 }
 
+/// 画像ブロックの一時URLを返す。Notionにアップロードされた画像でなければnullを返す
+export const getImageUrl = async (blockId: string) => {
+  try {
+    const block = await withRetry(() => Notion.blocks.retrieve({ block_id: blockId }))
+    if ('type' in block && block.type === 'image' && block.image.type === 'file') {
+      return block.image.file.url
+    }
+    return null
+  } catch (error: unknown) {
+    if (APIResponseError.isAPIResponseError(error) && error.code === APIErrorCode.ObjectNotFound) {
+      return null
+    }
+    throw error
+  }
+}
+
 /// 冒頭140字を返す。存在しなかったらnullを返す
 export const getOpeningSentence = async (blockId: string) => {
   let openingSentence = ''
