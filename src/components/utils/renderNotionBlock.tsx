@@ -1,7 +1,7 @@
 import styles from '../../styles/articles/post.module.css'
 import type { ExtendNotionBlock } from '../Notion'
 import type { ImageSizeMap } from './saveImageIfNeeded'
-import type { GetBlockResponse } from '@notionhq/client/build/src/api-endpoints'
+import type { RichTextItemResponse } from '@notionhq/client'
 import LinkCard, { AmazonCard } from '../LinkCard'
 import { Fragment } from 'react'
 import Image from 'next/image'
@@ -24,18 +24,12 @@ const notionLangMap: Record<string, string> = {
 
 const mapLanguage = (lang: string): string => notionLangMap[lang] ?? lang
 
-// Notion SDK の型定義から RichText 型を導出する
-// RichTextItemResponse は非公開型なので、公開型 GetBlockResponse 経由でアクセスする
-type BlockObjectResponse = Extract<GetBlockResponse, { type: string }>
-type ParagraphBlock = Extract<BlockObjectResponse, { type: 'paragraph' }>
-type RichTextItemResponse = ParagraphBlock['paragraph']['text'][number]
-export type RichText = Extract<RichTextItemResponse, { type: 'text' }>
-
 const TEXT_BLOCK_TAGS = {
   paragraph: 'p',
   heading_1: 'h1',
   heading_2: 'h2',
   heading_3: 'h3',
+  heading_4: 'h4',
 } as const satisfies Record<string, keyof JSX.IntrinsicElements>
 
 type TextBlockType = keyof typeof TEXT_BLOCK_TAGS
@@ -62,11 +56,11 @@ export const renderBlock = (
   if (type in TEXT_BLOCK_TAGS) {
     const blockType = type as TextBlockType
     const Tag = TEXT_BLOCK_TAGS[blockType]
-    const value = (block as unknown as Record<string, { text: RichText[] }>)[blockType]
+    const value = (block as unknown as Record<string, { rich_text: RichTextItemResponse[] }>)[blockType]
     const headingId = blockType.startsWith('heading') ? block.id : undefined
     return (
       <Tag id={headingId}>
-        <TextComponent richTexts={value.text} />
+        <TextComponent richTexts={value.rich_text} />
       </Tag>
     )
   }
@@ -82,7 +76,7 @@ export const renderBlock = (
         <div>
           <label htmlFor={id}>
             <input type="checkbox" id={id} defaultChecked={toDoValue.checked} />{' '}
-            <TextComponent richTexts={toDoValue.text as RichText[]} />
+            <TextComponent richTexts={toDoValue.rich_text} />
           </label>
         </div>
       )
@@ -91,7 +85,7 @@ export const renderBlock = (
       return (
         <details>
           <summary>
-            <TextComponent richTexts={blockValue.text as RichText[]} />
+            <TextComponent richTexts={blockValue.rich_text} />
           </summary>
           <>
             {block.children?.map((block) => (
@@ -140,7 +134,7 @@ export const renderBlock = (
       const quoteValue = block.quote
       return (
         <blockquote>
-          <TextComponent richTexts={quoteValue.text as RichText[]} />
+          <TextComponent richTexts={quoteValue.rich_text} />
           <>
             {block.children?.map((childBlock) => (
               <Fragment key={childBlock.id}>
@@ -172,7 +166,7 @@ export const renderBlock = (
       const codeValue = block.code
       const rawLang = codeValue.language ?? 'plain text'
       const language = mapLanguage(rawLang)
-      const codeText = (codeValue.text as RichText[]).map((t) => t.text.content).join('')
+      const codeText = codeValue.rich_text.map((t) => t.plain_text).join('')
       return (
         <SyntaxHighlighter language={language} style={vscDarkPlus}>
           {codeText}
@@ -222,7 +216,7 @@ export const renderBlock = (
     case 'file': {
       const fileValue = block.file
       const url = fileValue.type === 'external' ? fileValue.external.url : fileValue.file.url
-      const caption = (fileValue.caption as RichText[])?.[0]?.plain_text ?? url
+      const caption = fileValue.caption[0]?.plain_text ?? url
       return <a href={url} target="_blank" rel="noopener noreferrer">{caption}</a>
     }
     case 'pdf': {
@@ -240,7 +234,7 @@ export const renderBlock = (
 }
 
 /// Notionの1ブロックのテキストをReactのコンポーネント要素として返す
-const TextComponent = ({ richTexts }: { richTexts: RichText[] }) => {
+const TextComponent = ({ richTexts }: { richTexts: RichTextItemResponse[] }) => {
   if (!richTexts) {
     return null
   }
@@ -248,7 +242,8 @@ const TextComponent = ({ richTexts }: { richTexts: RichText[] }) => {
   const elements = richTexts.map((value, index) => {
     const {
       annotations: { bold, code, color, italic, strikethrough, underline },
-      text,
+      plain_text,
+      href,
     } = value
     return (
       <span
@@ -262,7 +257,7 @@ const TextComponent = ({ richTexts }: { richTexts: RichText[] }) => {
         ].join(' ')}
         style={color !== 'default' ? { color } : {}}
       >
-        {text.link ? <a href={text.link.url}>{text.content}</a> : text.content}
+        {href ? <a href={href}>{plain_text}</a> : plain_text}
       </span>
     )
   })
@@ -277,7 +272,7 @@ const BulletedListItem: React.FC<{ block: ExtendNotionBlock }> = ({ block }) => 
 
   return (
     <li>
-      <TextComponent richTexts={block.bulleted_list_item.text as RichText[]} />
+      <TextComponent richTexts={block.bulleted_list_item.rich_text} />
       {block.has_children && block.children && (
         <ul>
           {block.children.map(childBlock => (
@@ -308,7 +303,7 @@ const NumberedListItem: React.FC<{ block: ExtendNotionBlock }> = ({ block }) => 
 
   return (
     <li>
-      <TextComponent richTexts={block.numbered_list_item.text as RichText[]} />
+      <TextComponent richTexts={block.numbered_list_item.rich_text} />
       {block.has_children && block.children && (
         <ol>
           {block.children.map(childBlock => (
@@ -342,7 +337,7 @@ const TableComponent: React.FC<{ block: ExtendNotionBlock }> = ({ block }) => {
   const headerRow = has_column_header ? rows[0] : null
   const bodyRows = has_column_header ? rows.slice(1) : rows
 
-  const renderCell = (cell: RichText[], isHeader: boolean, scope?: 'col' | 'row', key?: number) => {
+  const renderCell = (cell: RichTextItemResponse[], isHeader: boolean, scope?: 'col' | 'row', key?: number) => {
     const Tag = isHeader ? 'th' : 'td'
     return (
       <Tag key={key} className={isHeader ? styles.tableHeader : styles.tableCell} scope={scope}>
@@ -353,7 +348,7 @@ const TableComponent: React.FC<{ block: ExtendNotionBlock }> = ({ block }) => {
 
   const renderRow = (rowBlock: ExtendNotionBlock, isHeaderRow: boolean) => {
     if (rowBlock.type !== 'table_row') return null
-    const cells = rowBlock.table_row.cells as RichText[][]
+    const cells = rowBlock.table_row.cells
     return (
       <tr key={rowBlock.id}>
         {cells.map((cell, colIndex) => {
@@ -421,19 +416,19 @@ const TableOfContentsComponent = ({ tableOfContents }: { tableOfContents: Extend
         case 'heading_1':
           return (
             <li key={block.id}>
-              <a href={`#${block.id}`}>{block.heading_1?.text[0]?.plain_text ?? ""}</a>
+              <a href={`#${block.id}`}>{block.heading_1.rich_text[0]?.plain_text ?? ""}</a>
             </li>
           )
         case 'heading_2':
           return (
             <li key={block.id}>
-              <a href={`#${block.id}`}>{block.heading_2?.text[0]?.plain_text ?? ""}</a>
+              <a href={`#${block.id}`}>{block.heading_2.rich_text[0]?.plain_text ?? ""}</a>
             </li>
           )
         case 'heading_3':
           return (
             <li key={block.id}>
-              <a href={`#${block.id}`}>{block.heading_3?.text[0]?.plain_text ?? ""}</a>
+              <a href={`#${block.id}`}>{block.heading_3.rich_text[0]?.plain_text ?? ""}</a>
             </li>
           )
           

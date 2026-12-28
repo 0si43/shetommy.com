@@ -115,11 +115,11 @@ export const getStaticProps = async (context: GetStaticPropsContext) => {
       
       /// OG情報を取得する
       if (block.type === 'paragraph'
-          && block.paragraph.text.length == 1
-          && block.paragraph.text[0].type === 'text'
-          && block.paragraph.text[0].text.link?.url
+          && block.paragraph.rich_text.length == 1
+          && block.paragraph.rich_text[0].type === 'text'
+          && block.paragraph.rich_text[0].text.link?.url
           ) {
-          const richText = block.paragraph.text[0] as { type: 'text'; text: { link: { url: string } } }
+          const richText = block.paragraph.rich_text[0] as { type: 'text'; text: { link: { url: string } } }
           const url = richText.text.link.url
           if (isAmazonUrl(url)) {
             block.isAmazon = true

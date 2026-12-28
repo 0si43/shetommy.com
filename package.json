@@ -9,7 +9,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@notionhq/client": "^0.4.4",
+    "@notionhq/client": "^5.35.2",
     "@vercel/speed-insights": "^2.0.0",
     "image-size": "^2.0.2",
     "next": "^16.5.3",

@@ -5,7 +5,7 @@
 ## 開発
 
 - `.env.local` を用意して `npm install` を実行します。worktree では元のチェックアウトから `.env.local` をコピーします
-- 開発サーバーは `npm run dev` で起動します（Node.js 20.9以上が必要です）
+- 開発サーバーは `npm run dev` で起動します（Node.js 22以上が必要です）
 - Lintは `npm run lint` で実行します
 
 ## Blog
