@@ -58,6 +58,11 @@
   text-decoration: underline;
 }
 
+.footnoteRef {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
 .container a {
   text-decoration: underline;
 }
