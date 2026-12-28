@@ -1,3 +1,43 @@
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 14px;
+}
+
 .image {
-  text-align: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+}
+
+.name {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.introduction {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .profile {
+    gap: 20px;
+    padding-top: 20px;
+  }
+
+  .image {
+    width: 88px;
+    height: 88px;
+  }
+
+  .name {
+    font-size: 22px;
+  }
+
+  .introduction {
+    font-size: 16px;
+  }
 }

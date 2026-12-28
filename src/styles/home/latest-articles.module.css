@@ -1,0 +1,35 @@
+.articles {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.date {
+  color: var(--sub-text-color);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  color: var(--link-text-color);
+}
+
+.more:hover {
+  color: var(--hover-link-text-color);
+}
+
+@media (min-width: 768px) {
+  .article {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 16px;
+  }
+}

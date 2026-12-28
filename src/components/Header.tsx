@@ -5,13 +5,17 @@ import dynamic from 'next/dynamic'
 import styles from '../styles/header.module.css'
 
 const navigationItems: { name: string; path: string }[] = [
-  { name: 'Home', path: '/' },
-  { name: 'Articles', path: '/articles' },
+  { name: 'ポートフォリオ', path: '/' },
+  { name: 'ブログ', path: '/articles' },
 ]
+
+/// 記事ページ（/articles/[slug]）でも「ブログ」を現在地にする
+const isCurrent = (pathname: string, path: string) =>
+  pathname === path || (path !== '/' && pathname.startsWith(`${path}/`))
 
 const AppearanceToggleButton = dynamic(() => import('./AppearanceToggleButton'), {
   ssr: false,
-  loading: () => <button>⚙️ auto</button>
+  loading: () => <button type="button" aria-label="表示モード">⚙️</button>
 });
 
 const Header = ({ titlePre = '' }) => {
@@ -48,15 +52,25 @@ const Header = ({ titlePre = '' }) => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="Hatena::Bookmark" content="nocomment" />
       </Head>
-      <div className={styles.navigationContainer}>
-        {navigationItems.map(({ name, path }) => (
-          <Link href={path} className={pathname === path ? styles.active : styles.inactive} key={name}>
-            <button>{name}</button>
-          </Link>
-        ))}
-      </div>
-      <div className={styles.actionButtonContainer}>
-        <AppearanceToggleButton />
+      <div className={styles.inner}>
+        <Link href="/" className={styles.siteName}>
+          shetommy.com
+        </Link>
+        <nav className={styles.navigation}>
+          {navigationItems.map(({ name, path }) => (
+            <Link
+              href={path}
+              className={styles.link}
+              aria-current={isCurrent(pathname, path) ? 'page' : undefined}
+              key={name}
+            >
+              {name}
+            </Link>
+          ))}
+        </nav>
+        <div className={styles.appearance}>
+          <AppearanceToggleButton />
+        </div>
       </div>
     </header>
   )
