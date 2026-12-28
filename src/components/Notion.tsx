@@ -1,12 +1,20 @@
-import { APIErrorCode, APIResponseError, Client } from '@notionhq/client'
+import {
+  APIErrorCode,
+  APIResponseError,
+  Client,
+  isFullBlock,
+  isFullPage,
+  type BlockObjectResponse,
+  type PageObjectResponse,
+} from '@notionhq/client'
 import { type OgObject } from 'open-graph-scraper/dist/lib/types.d'
-import type {
-  QueryDatabaseResponse,
-  ListBlockChildrenResponse,
-} from '@notionhq/client/build/src/api-endpoints.d'
 
 const Notion = new Client({
   auth: process.env.NOTION_TOKEN,
+  // 指定しないと、SDKの既定の古いバージョンが使われる
+  notionVersion: '2026-12-01',
+  // 再試行はwithRetryで行う
+  retry: false,
 })
 
 const maxRetries = 5
@@ -31,9 +39,8 @@ const withRetry = async <T,>(request: () => Promise<T>): Promise<T> => {
   }
 }
 
-export declare type NotionPage = Extract<QueryDatabaseResponse['results'][number], { properties: Record<string, unknown> }>
-type NotionBlock = Extract<ListBlockChildrenResponse['results'][number], { type: string }>
-export type ExtendNotionBlock = NotionBlock & {
+export type NotionPage = PageObjectResponse
+export type ExtendNotionBlock = BlockObjectResponse & {
   // 番号付きリストの1階層目要素
   numberedListBlocks?: ExtendNotionBlock[],
   children?: ExtendNotionBlock[],
@@ -48,13 +55,42 @@ export type PaginatedDatabaseResponse = {
   nextCursor: string | null
 }
 
+/// 記事の取得に使うプロパティ。指定しないとタイトルしか返ってこない
+const pageProperties = ['Name', 'publish date']
+
+const retrieveDataSourceId = async (databaseId: string) => {
+  const database = await withRetry(() => Notion.databases.retrieve({ database_id: databaseId }))
+  const dataSource = 'data_sources' in database ? database.data_sources[0] : undefined
+  if (!dataSource) {
+    throw new Error(`No data source found in database ${databaseId}`)
+  }
+  return dataSource.id
+}
+
+const dataSourceIdCache = new Map<string, Promise<string>>()
+
+/// データベースの中身（データソース）のIDを返す。変わらない値なので、1度取得した結果を使い回す
+const getDataSourceId = (databaseId: string) => {
+  const cached = dataSourceIdCache.get(databaseId)
+  if (cached) {
+    return cached
+  }
+  const dataSourceId = retrieveDataSourceId(databaseId)
+  dataSourceIdCache.set(databaseId, dataSourceId)
+  // 失敗した結果は使い回さない
+  dataSourceId.catch(() => dataSourceIdCache.delete(databaseId))
+  return dataSourceId
+}
+
 const queryDatabase = async (databaseId: string) => {
+  const dataSourceId = await getDataSourceId(databaseId)
   const response = await withRetry(() =>
-    Notion.databases.query({
-      database_id: databaseId,
+    Notion.dataSources.query({
+      data_source_id: dataSourceId,
+      filter_properties: pageProperties,
     })
   )
-  return response.results
+  return response.results.filter(isFullPage)
 }
 
 let databaseCache: ReturnType<typeof queryDatabase> | undefined
@@ -71,9 +107,11 @@ export const getDatabase = async (databaseId: string) => {
 
 /// ページング対応でBlog記事のデータベースを取得する
 export const getDatabaseWithPagination = async (databaseId: string, startCursor?: string, pageSize: number = 100): Promise<PaginatedDatabaseResponse> => {
+  const dataSourceId = await getDataSourceId(databaseId)
   const response = await withRetry(() =>
-    Notion.databases.query({
-      database_id: databaseId,
+    Notion.dataSources.query({
+      data_source_id: dataSourceId,
+      filter_properties: pageProperties,
       start_cursor: startCursor,
       page_size: pageSize,
       sorts: [
@@ -85,7 +123,7 @@ export const getDatabaseWithPagination = async (databaseId: string, startCursor?
     })
   )
   return {
-    results: response.results as NotionPage[],
+    results: response.results.filter(isFullPage),
     hasMore: response.has_more,
     nextCursor: response.next_cursor,
   }
@@ -195,7 +233,7 @@ export const getOpeningSentence = async (blockId: string) => {
 
     for (const result of block.results) {
       if ('type' in result && result.type === 'paragraph') {
-        result.paragraph.text.forEach((textObject) => {
+        result.paragraph.rich_text.forEach((textObject) => {
           openingSentence += textObject.plain_text
         })
       }
@@ -224,11 +262,7 @@ export const getBlocks = async (blockId: string) => {
       })
     )
     const extendNotionBlock = await Promise.all(
-      blocksList.results.filter(
-        (block): block is ExtendNotionBlock => {
-          return 'type' in block
-        }
-      )
+      blocksList.results.filter(isFullBlock)
       .map(
         (block) => {
           return appendChildren(block)
