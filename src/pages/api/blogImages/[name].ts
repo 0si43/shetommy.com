@@ -6,7 +6,8 @@ import { getImageUrl } from '../../../components/Notion'
 import { getImageVersion } from '../../../components/utils/saveImageIfNeeded'
 
 // 大きな画像もストリーミングで返すので、レスポンスサイズの警告を無効にする
-export const config = { api: { responseLimit: false } }
+// Notionのレート制限で再試行を待つことがあるので、既定の10秒より長くする
+export const config = { api: { responseLimit: false }, maxDuration: 60 }
 
 /// デプロイ後に追加された記事画像をNotionから取得して返す
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

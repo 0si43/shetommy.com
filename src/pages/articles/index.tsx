@@ -20,6 +20,9 @@ export const databaseId = process.env.NOTION_DATABASE_ID
   ? process.env.NOTION_DATABASE_ID
   : ''
 
+// Notionのレート制限で再試行を待つことがあるので、既定の10秒より長くする
+export const config = { maxDuration: 60 }
+
 type ArticleData = {
   id: string
   title: string

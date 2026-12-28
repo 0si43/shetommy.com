@@ -49,6 +49,9 @@ export default function Post({ title, blocks, tableOfContentsBlocks, publishDate
   )
 }
 
+// Notionのレート制限で再試行を待つことがあるので、既定の10秒より長くする
+export const config = { maxDuration: 60 }
+
 /// 記事ページを作り直す最短の間隔。1回ごとにOGPと画像も取得するので、一覧より長くしている
 const revalidateSeconds = 60
 
