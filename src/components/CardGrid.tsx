@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import CardDescription from './CardDescription'
 import styles from '../styles/home/card-grid.module.css'
 
 export type CardItem = {
@@ -21,7 +22,7 @@ export default function CardGrid({ items, imageType }: Props) {
     <ul className={styles.grid}>
       {items.map(({ title, year, description, link, image, alt }) => (
         <li key={link}>
-          <a href={link} className={styles.card}>
+          <div className={styles.card}>
             <Image
               src={image}
               alt={alt}
@@ -29,10 +30,14 @@ export default function CardGrid({ items, imageType }: Props) {
               height={imageType === 'icon' ? 72 : 168}
               className={`${styles.image} ${styles[imageType]}`}
             />
-            <h3 className={styles.title}>{title}</h3>
+            <h3 className={styles.title}>
+              <a href={link} className={styles.link}>
+                {title}
+              </a>
+            </h3>
             <p className={styles.year}>{year}</p>
-            <p className={styles.description}>{description}</p>
-          </a>
+            <CardDescription title={title} description={description} />
+          </div>
         </li>
       ))}
     </ul>
