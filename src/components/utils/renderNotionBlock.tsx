@@ -170,7 +170,7 @@ export const renderBlock = (
       const embedUrl = block.embed.url
       const tweetId = getTweetId(embedUrl)
       if (tweetId) {
-        return <TweetEmbed id={tweetId} url={embedUrl} />
+        return <TweetEmbed id={tweetId} url={embedUrl.split('?')[0]} />
       }
       return (
         <p>
