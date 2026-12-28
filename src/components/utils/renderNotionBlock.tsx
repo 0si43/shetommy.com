@@ -233,6 +233,27 @@ export const renderBlock = (
   }
 }
 
+/// Markdownの脚注記法をリンクに変換する。行頭の「[^1]: 」は脚注本体、それ以外の「[^1]」は参照として扱う
+const renderFootnotes = (content: string) =>
+  content.split(/(^\[\^\w+\]:|\[\^\w+\])/m).map((part, index) => {
+    const label = part.match(/^\[\^(\w+)\]:?$/)?.[1]
+    if (!label) return part
+    if (part.endsWith(':')) {
+      return (
+        <a key={index} id={`fn-${label}`} href={`#fnref-${label}`} aria-label={`脚注${label}の参照元に戻る`}>
+          {label}.
+        </a>
+      )
+    }
+    return (
+      <sup key={index} className={styles.footnoteRef}>
+        <a id={`fnref-${label}`} href={`#fn-${label}`} aria-label={`脚注${label}`}>
+          [{label}]
+        </a>
+      </sup>
+    )
+  })
+
 /// Notionの1ブロックのテキストをReactのコンポーネント要素として返す
 const TextComponent = ({ richTexts }: { richTexts: RichTextItemResponse[] }) => {
   if (!richTexts) {
@@ -257,7 +278,7 @@ const TextComponent = ({ richTexts }: { richTexts: RichTextItemResponse[] }) => 
         ].join(' ')}
         style={color !== 'default' ? { color } : {}}
       >
-        {href ? <a href={href}>{plain_text}</a> : plain_text}
+        {href ? <a href={href}>{plain_text}</a> : code ? plain_text : renderFootnotes(plain_text)}
       </span>
     )
   })
