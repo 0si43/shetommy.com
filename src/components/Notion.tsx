@@ -347,7 +347,7 @@ const getDatabaseTable = async (databaseId: string): Promise<DatabaseTable | nul
     .filter(({ visible }) => visible !== false)
     .flatMap(({ property_id }) => {
       const property = properties.find(
-        ([, { id }]) => decodeURIComponent(id) === decodeURIComponent(property_id)
+        ([, { id }]) => id === property_id || id === encodeURIComponent(property_id)
       )
       return property ? [{ name: property[0], config: property[1] }] : []
     })
@@ -366,7 +366,8 @@ const getDatabaseTable = async (databaseId: string): Promise<DatabaseTable | nul
     const response: QueryDataSourceResponse = await withRetry(() =>
       Notion.dataSources.query({
         data_source_id: dataSourceId,
-        filter_properties: columns.map(({ name }) => name),
+        // SDKがデコードするので、名前で指定すると「%」を含む列でエラーになる
+        filter_properties: columns.map(({ config }) => config.id),
         filter: (view.filter as QueryDataSourceFilter | null) ?? undefined,
         sorts,
         start_cursor: cursor,
