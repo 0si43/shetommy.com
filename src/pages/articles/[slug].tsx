@@ -49,6 +49,12 @@ export default function Post({ title, blocks, tableOfContentsBlocks, publishDate
   )
 }
 
+// Notionのレート制限で再試行を待つことがあるので、既定の10秒より長くする
+export const config = { maxDuration: 60 }
+
+/// 記事ページを作り直す最短の間隔。1回ごとにOGPと画像も取得するので、一覧より長くしている
+const revalidateSeconds = 60
+
 export const getStaticPaths = async () => {
   const pages = await getDatabase(databaseId)
 
@@ -68,7 +74,8 @@ export const getStaticPaths = async () => {
 
   return {
     paths: paths,
-    fallback: false,
+    // ビルド後に公開された記事は、最初に開かれたときに生成する
+    fallback: 'blocking' as const,
   }
 }
 
@@ -80,12 +87,17 @@ interface IParams extends ParsedUrlQuery {
 export const getStaticProps = async (context: GetStaticPropsContext) => {
   const { slug } = context.params as IParams
   const database = await getDatabase(databaseId)
-  const page = database.find((page) => {
-    const title = getPageTitle(page as NotionPage)
-    const sanitizeTitle = sanitizeForUrl(title)
-    return sanitizeTitle == slug
-  })
-  const id = page!.id
+  const page = database.find(
+    (page) =>
+      'properties' in page &&
+      isPublishDate(page) &&
+      getPageTitle(page) !== '' &&
+      sanitizeForUrl(getPageTitle(page)) === slug
+  )
+  if (!page) {
+    return { notFound: true as const, revalidate: revalidateSeconds }
+  }
+  const id = page.id
   const title = getPageTitle(page as NotionPage)
   const blocks = await getBlocks(id)
   const imageSizeMap = await saveImageIfNeeded(blocks)
@@ -143,6 +155,6 @@ export const getStaticProps = async (context: GetStaticPropsContext) => {
       publishDate,
       imageSizeMap,
     },
-    revalidate: 1,
+    revalidate: revalidateSeconds,
   }
 }

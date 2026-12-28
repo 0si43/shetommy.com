@@ -108,15 +108,14 @@ export const renderBlock = (
       const caption =
         imageValue.caption?.length > 0 ? imageValue.caption[0].plain_text : ''
       if (imageValue.type === 'file') {
-        const size = imageSizeMap[block.id] ?? { width: 480, height: 360, extension: 'png' }
-        const src = `/blogImages/${block.id}.${size.extension}`
+        const { src, width, height } = imageSizeMap[block.id]
         return (
           <figure>
             <Image
               src={src}
               alt={caption}
-              width={size.width}
-              height={size.height}
+              width={width}
+              height={height}
               style={{ width: 'auto', height: 'auto', maxWidth: '100%', cursor: onImageClick ? 'zoom-in' : undefined }}
               onClick={onImageClick ? () => onImageClick(src, caption) : undefined}
             />
