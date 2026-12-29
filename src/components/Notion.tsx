@@ -95,15 +95,23 @@ const getDataSourceId = (databaseId: string) => {
   return dataSourceId
 }
 
+/// 1回の取得は最大100件なので、続きがなくなるまで取得する
 const queryDatabase = async (databaseId: string) => {
   const dataSourceId = await getDataSourceId(databaseId)
-  const response = await withRetry(() =>
-    Notion.dataSources.query({
-      data_source_id: dataSourceId,
-      filter_properties: pageProperties,
-    })
-  )
-  return response.results.filter(isFullPage)
+  const pages: PageObjectResponse[] = []
+  let cursor: string | undefined = undefined
+  do {
+    const response: QueryDataSourceResponse = await withRetry(() =>
+      Notion.dataSources.query({
+        data_source_id: dataSourceId,
+        filter_properties: pageProperties,
+        start_cursor: cursor,
+      })
+    )
+    pages.push(...response.results.filter(isFullPage))
+    cursor = response.has_more ? response.next_cursor ?? undefined : undefined
+  } while (cursor)
+  return pages
 }
 
 let databaseCache: ReturnType<typeof queryDatabase> | undefined
