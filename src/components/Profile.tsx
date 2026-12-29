@@ -14,7 +14,7 @@ export default function Profile() {
       />
       <div>
         <h1 className={styles.name}>蔀（しとみ）</h1>
-        <p className={styles.lead}>
+        <p lang="ja" className={styles.lead}>
           アプリやWebサービスを、ひたすら作っています。
         </p>
         <p className={styles.introduction}>
