@@ -95,6 +95,34 @@
   word-break: break-word;
 }
 
+.callout {
+  display: flex;
+  gap: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.calloutContent {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.calloutContent > :first-child {
+  margin-top: 0;
+}
+
+.calloutContent > :last-child {
+  margin-bottom: 0;
+}
+
+.container .calloutIcon {
+  width: 24px;
+  height: 24px;
+}
+
 .linkCard {
   display: block;
   border: 1px solid var(--border-color);
@@ -213,7 +241,7 @@
   padding: 8px 12px;
   text-align: left;
   vertical-align: top;
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .tableHeader {

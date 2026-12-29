@@ -12,6 +12,7 @@ import {
 import { renderBlock } from '../../components/utils/renderNotionBlock'
 import getOgpData from '../../components/utils/getOgpData'
 import saveImageIfNeeded from '../../components/utils/saveImageIfNeeded'
+import { getTweetId } from '../../components/TweetEmbed'
 import { databaseId } from './index'
 import styles from '../../styles/articles/post.module.css'
 import Footer from '../../components/Footer'
@@ -133,6 +134,11 @@ export const getStaticProps = async (context: GetStaticPropsContext) => {
           block.amazonUrl = block.bookmark.url
         } else {
           block.ogpData = await getOgpData(block.bookmark.url)
+        }
+      } else if (block.type === 'embed') {
+        // ツイートはそのまま埋め込むので、リンクカードにしない
+        if (!getTweetId(block.embed.url)) {
+          block.ogpData = await getOgpData(block.embed.url)
         }
       } else if (block.type === 'link_preview') {
         if (isAmazonUrl(block.link_preview.url)) {

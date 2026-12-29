@@ -3,11 +3,18 @@ import {
   APIResponseError,
   Client,
   isFullBlock,
+  isFullDatabase,
+  isFullDataSource,
   isFullPage,
+  isFullView,
   type BlockObjectResponse,
   type PageObjectResponse,
+  type QueryDataSourceFilter,
+  type QueryDataSourceResponse,
+  type QueryDataSourceSort,
 } from '@notionhq/client'
 import { type OgObject } from 'open-graph-scraper/dist/lib/types.d'
+import { formatProperty, type DatabaseCell } from './utils/formatProperty'
 
 const Notion = new Client({
   auth: process.env.NOTION_TOKEN,
@@ -40,11 +47,17 @@ const withRetry = async <T,>(request: () => Promise<T>): Promise<T> => {
 }
 
 export type NotionPage = PageObjectResponse
+export type DatabaseTable = {
+  columns: string[]
+  rows: { id: string; cells: DatabaseCell[] }[]
+}
+
 export type ExtendNotionBlock = BlockObjectResponse & {
   // 番号付きリストの1階層目要素
   numberedListBlocks?: ExtendNotionBlock[],
   children?: ExtendNotionBlock[],
   ogpData?: OgObject,
+  databaseTable?: DatabaseTable,
   isAmazon?: boolean,
   amazonUrl?: string,
 }
@@ -296,8 +309,89 @@ export const getBlocks = async (blockId: string) => {
   return blocks
 }
 
+/// 記事内に置かれたデータベースを、Notionの1つ目のビューと同じ列・並び順の表として返す
+/// 表として公開されていないもの（インラインでない、接続に共有されていない）はnullを返す
+const getDatabaseTable = async (databaseId: string): Promise<DatabaseTable | null> => {
+  const database = await withRetry(() =>
+    Notion.databases.retrieve({ database_id: databaseId })
+  ).catch((error: unknown) => {
+    if (APIResponseError.isAPIResponseError(error) && error.code === APIErrorCode.ObjectNotFound) {
+      return null
+    }
+    throw error
+  })
+  if (!database || !isFullDatabase(database) || !database.is_inline) {
+    return null
+  }
+
+  const views = await withRetry(() => Notion.views.list({ database_id: databaseId }))
+  const viewId = views.results[0]?.id
+  if (!viewId) {
+    return null
+  }
+  const view = await withRetry(() => Notion.views.retrieve({ view_id: viewId }))
+  if (!isFullView(view) || !view.data_source_id || view.configuration?.type !== 'table') {
+    return null
+  }
+  const dataSourceId = view.data_source_id
+  const dataSource = await withRetry(() =>
+    Notion.dataSources.retrieve({ data_source_id: dataSourceId })
+  )
+  if (!isFullDataSource(dataSource)) {
+    return null
+  }
+
+  // ビューで隠している列は、ページのデータにも含めない
+  const properties = Object.entries(dataSource.properties)
+  const columns = (view.configuration.properties ?? [])
+    .filter(({ visible }) => visible !== false)
+    .flatMap(({ property_id }) => {
+      const property = properties.find(
+        ([, { id }]) => id === property_id || id === encodeURIComponent(property_id)
+      )
+      return property ? [{ name: property[0], config: property[1] }] : []
+    })
+  if (columns.length === 0) {
+    return null
+  }
+
+  // 手動の並び順はAPIから取れないので、ビューに並び替えがなければ先頭の列の昇順にする
+  const sorts = view.sorts?.length
+    ? (view.sorts as QueryDataSourceSort[])
+    : [{ property: columns[0].name, direction: 'ascending' as const }]
+
+  const pages: PageObjectResponse[] = []
+  let cursor: string | undefined = undefined
+  do {
+    const response: QueryDataSourceResponse = await withRetry(() =>
+      Notion.dataSources.query({
+        data_source_id: dataSourceId,
+        // SDKがデコードするので、名前で指定すると「%」を含む列でエラーになる
+        filter_properties: columns.map(({ config }) => config.id),
+        filter: (view.filter as QueryDataSourceFilter | null) ?? undefined,
+        sorts,
+        start_cursor: cursor,
+      })
+    )
+    pages.push(...response.results.filter(isFullPage))
+    cursor = response.next_cursor ?? undefined
+  } while (cursor)
+
+  return {
+    columns: columns.map(({ name }) => name),
+    rows: pages.map((page) => ({
+      id: page.id,
+      cells: columns.map(({ name, config }) => formatProperty(page.properties[name], config)),
+    })),
+  }
+}
+
 /// ブロックに子ブロックがあれば付与する（リストブロック・トグルブロック）
 const appendChildren = async (block: ExtendNotionBlock): Promise<ExtendNotionBlock> => {
+  if (block.type === 'child_database' && !block.databaseTable) {
+    const databaseTable = await getDatabaseTable(block.id)
+    return databaseTable ? { ...block, databaseTable } : block
+  }
   if (block.has_children) {
     const childBlocks = await getBlocks(block.id)
     const childrenWithNestedBlocks = await Promise.all(
