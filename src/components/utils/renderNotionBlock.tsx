@@ -1,10 +1,10 @@
 import styles from '../../styles/articles/post.module.css'
 import type { DatabaseTable, ExtendNotionBlock } from '../Notion'
 import type { ImageSizeMap } from './saveImageIfNeeded'
-import type { RichTextItemResponse } from '@notionhq/client'
+import type { ApiColor, PageIconResponse, RichTextItemResponse } from '@notionhq/client'
 import LinkCard, { AmazonCard } from '../LinkCard'
 import TweetEmbed, { getTweetId } from '../TweetEmbed'
-import { Fragment } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 import Image from 'next/image'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/cjs/styles/prism'
@@ -151,6 +151,22 @@ export const renderBlock = (
           </>
         </blockquote>
       )
+    case 'callout': {
+      const { icon, color, rich_text } = block.callout
+      return (
+        <div className={styles.callout} style={getCalloutStyle(color)}>
+          <CalloutIcon icon={icon} />
+          <div className={styles.calloutContent}>
+            <TextComponent richTexts={rich_text} />
+            {block.children?.map((childBlock) => (
+              <Fragment key={childBlock.id}>
+                {renderBlock({ block: childBlock, tableOfContents: tableOfContents, imageSizeMap: imageSizeMap, onImageClick: onImageClick })}
+              </Fragment>
+            ))}
+          </div>
+        </div>
+      )
+    }
     // OGP情報が取れていたら来ない
     case 'bookmark':
       return (
@@ -250,6 +266,30 @@ export const renderBlock = (
       return `❌ Unsupported block (${
         type === 'unsupported' ? 'unsupported by Notion API' : type
       })`
+  }
+}
+
+/// コールアウトの色をCSSに変換する。ライト・ダークの両方で文字が読めるように、背景色は薄く重ね、文字色は基本の文字色と混ぜる
+const getCalloutStyle = (color: ApiColor): CSSProperties => {
+  if (color === 'default' || color === 'default_background') {
+    return {}
+  }
+  if (color.endsWith('_background')) {
+    const name = color.replace('_background', '')
+    return { backgroundColor: `color-mix(in srgb, ${name} 20%, transparent)`, borderColor: 'transparent' }
+  }
+  return { color: `color-mix(in srgb, ${color} 60%, var(--primary-text-color))` }
+}
+
+/// アップロードした画像とNotion独自のアイコンは、期限切れにならないURLが取れないので表示しない
+const CalloutIcon = ({ icon }: { icon: PageIconResponse | null }) => {
+  switch (icon?.type) {
+    case 'emoji':
+      return <span>{icon.emoji}</span>
+    case 'external':
+      return <img className={styles.calloutIcon} src={icon.external.url} alt="" />
+    default:
+      return null
   }
 }
 
