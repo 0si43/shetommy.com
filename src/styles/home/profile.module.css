@@ -1,6 +1,6 @@
 .profile {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   padding-top: 14px;
 }
@@ -16,10 +16,19 @@
   font-size: 18px;
 }
 
-.introduction {
+.lead {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: bold;
   line-height: 1.5;
+  word-break: auto-phrase;
+}
+
+.introduction {
+  max-width: 720px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 @media (min-width: 768px) {
@@ -37,7 +46,11 @@
     font-size: 22px;
   }
 
+  .lead {
+    font-size: 17px;
+  }
+
   .introduction {
-    font-size: 16px;
+    font-size: 15px;
   }
 }

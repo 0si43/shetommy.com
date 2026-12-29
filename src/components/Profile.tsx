@@ -14,8 +14,11 @@ export default function Profile() {
       />
       <div>
         <h1 className={styles.name}>蔀（しとみ）</h1>
+        <p className={styles.lead}>
+          アプリやWebサービスを、ひたすら作っています。
+        </p>
         <p className={styles.introduction}>
-          Flutter / iOSのモバイルエンジニア。個人でもアプリとWebサービスを作っています。
+          累計10万ダウンロードのノートアプリ「Pieces of Paper」などを公開中。2009年からブログも書いています。作ったもの、書いたもの、話したことをここにまとめています。
         </p>
         <OtherSites />
       </div>
