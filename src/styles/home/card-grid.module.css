@@ -13,37 +13,10 @@
   grid-template-columns: 56px minmax(0, 1fr) auto;
   column-gap: 16px;
   align-items: center;
-  position: relative;
   height: 100%;
   padding: 16px;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.card:hover {
-  box-shadow: 0 6px 16px var(--hover-shadow-color);
-  transform: translateY(-2px);
-}
-
-.link:hover {
-  text-decoration: none;
-}
-
-/* リンクの範囲をカード全体に広げる */
-.link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-}
-
-.link:focus-visible {
-  outline: none;
-}
-
-.link:focus-visible::after {
-  outline: 2px solid var(--link-text-color);
 }
 
 .image {
@@ -93,10 +66,7 @@
   overflow: hidden;
 }
 
-/* カード全体のリンクより手前に置いて、押せるようにする */
 .toggle {
-  position: relative;
-  z-index: 1;
   margin: 0 0 -8px -8px;
   padding: 8px;
   font: inherit;
@@ -112,17 +82,12 @@
   text-decoration: underline;
 }
 
-/* カード全体のリンクより手前に置いて、押せるようにする */
 .links {
   display: flex;
   flex-wrap: wrap;
   grid-column: 2 / 4;
   gap: 8px;
-  position: relative;
-  z-index: 1;
   margin-top: 12px;
-  /* ボタンの隙間を押したときは、カード全体のリンクに通す */
-  pointer-events: none;
 }
 
 .linkButton {
@@ -136,7 +101,6 @@
   line-height: 1.4;
   white-space: nowrap;
   fill: currentColor;
-  pointer-events: auto;
 }
 
 .linkButton svg {

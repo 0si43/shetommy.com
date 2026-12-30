@@ -7,9 +7,8 @@ export type CardItem = {
   title: string
   year: string
   description: string
-  link: string
   /// カードの下に並べるリンクボタン
-  links?: CardLink[]
+  links: CardLink[]
   image: string
   alt: string
 }
@@ -23,8 +22,8 @@ type Props = {
 export default function CardGrid({ items, imageType }: Props) {
   return (
     <ul className={styles.grid}>
-      {items.map(({ title, year, description, link, links, image, alt }) => (
-        <li key={link}>
+      {items.map(({ title, year, description, links, image, alt }) => (
+        <li key={title}>
           <div className={styles.card}>
             <Image
               src={image}
@@ -33,14 +32,10 @@ export default function CardGrid({ items, imageType }: Props) {
               height={imageType === 'icon' ? 72 : 168}
               className={`${styles.image} ${styles[imageType]}`}
             />
-            <h3 className={styles.title}>
-              <a href={link} className={styles.link}>
-                {title}
-              </a>
-            </h3>
+            <h3 className={styles.title}>{title}</h3>
             <p className={styles.year}>{year}</p>
             <CardDescription title={title} description={description} />
-            {links && <CardLinks title={title} links={links} />}
+            <CardLinks title={title} links={links} />
           </div>
         </li>
       ))}
