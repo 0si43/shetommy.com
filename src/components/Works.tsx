@@ -7,6 +7,9 @@ const works: CardItem[] = [
     description:
       '話題ベースでラフに交流するWebサービス',
     link: 'https://talkingdogs.dev',
+    links: [
+      { type: 'web', url: 'https://talkingdogs.dev' },
+    ],
     image: '/talking_dogs.png',
     alt: "Talking Dogs' icon",
   },
@@ -16,6 +19,10 @@ const works: CardItem[] = [
     description:
       '時計を見れないときのタイムマネジメント用に。Apple Watchのアプリです',
     link: 'https://apps.apple.com/app/m-1-timer/id6474502299',
+    links: [
+      { type: 'appStore', url: 'https://apps.apple.com/app/m-1-timer/id6474502299' },
+      { type: 'github', url: 'https://github.com/0si43/M-1Timer' },
+    ],
     image: '/m1_timer.png',
     alt: "M-1 Timer's app icon",
   },
@@ -25,6 +32,9 @@ const works: CardItem[] = [
     description:
       'Apple Watchのカウンターアプリをつくりました',
     link: 'https://apps.apple.com/app/wristcounter-watch-app/id6448880587',
+    links: [
+      { type: 'appStore', url: 'https://apps.apple.com/app/wristcounter-watch-app/id6448880587' },
+    ],
     image: '/wrist_counter.png',
     alt: "WristCounter's app icon",
   },
@@ -34,6 +44,9 @@ const works: CardItem[] = [
     description:
       'このWebサイトそのものです。Next.jsを使って開発しました',
     link: 'https://github.com/0si43/shetommy.com',
+    links: [
+      { type: 'github', url: 'https://github.com/0si43/shetommy.com' },
+    ],
     image: '/profile.png',
     alt: 'Shetommy.com',
   },
@@ -43,6 +56,10 @@ const works: CardItem[] = [
     description:
       'はじめての個人開発。ノートアプリです。Apple Pencilで「紙にペンで書きこむ感覚」に限りなく近い操作感を目指しました',
     link: 'https://github.com/0si43/PiecesOfPaper',
+    links: [
+      { type: 'appStore', url: 'https://apps.apple.com/app/pieces-of-paper/id1511690088' },
+      { type: 'github', url: 'https://github.com/0si43/PiecesOfPaper' },
+    ],
     image: '/pieces_of_paper.png',
     alt: "Pieces of Paper's app icon",
   },

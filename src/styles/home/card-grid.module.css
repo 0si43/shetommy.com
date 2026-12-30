@@ -112,6 +112,48 @@
   text-decoration: underline;
 }
 
+/* カード全体のリンクより手前に置いて、押せるようにする */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / 4;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  /* ボタンの隙間を押したときは、カード全体のリンクに通す */
+  pointer-events: none;
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  fill: currentColor;
+  pointer-events: auto;
+}
+
+.linkButton svg {
+  width: 14px;
+  height: 14px;
+}
+
+.linkButton:hover {
+  color: var(--link-text-color);
+  border-color: currentColor;
+  text-decoration: none;
+}
+
+.linkButton:focus-visible {
+  outline: 2px solid var(--link-text-color);
+}
+
 /* タブレット以上: 画像を上に置いたカードを横に並べる */
 @media (min-width: 768px) {
   .grid {
@@ -120,7 +162,9 @@
   }
 
   .card {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     padding: 20px;
   }
 
@@ -141,6 +185,12 @@
 
   .year {
     margin: 4px 0 8px;
+  }
+
+  /* 説明文の長さが違っても、ボタンの位置をカードの下端でそろえる */
+  .links {
+    margin-top: auto;
+    padding-top: 14px;
   }
 }
 
