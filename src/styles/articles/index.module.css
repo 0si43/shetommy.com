@@ -84,3 +84,47 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* スマホでは左端をヘッダーのロゴにそろえ、抜粋を3行までにする */
+@media (max-width: 767px) {
+  .container {
+    margin: 0 16px;
+  }
+
+  .container h2 {
+    margin: 24px 0 0;
+    padding-bottom: 12px;
+    font-size: 20px;
+  }
+
+  .post {
+    padding: 20px 0;
+    margin: 0;
+  }
+
+  .postTitle {
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .postDate {
+    margin: 4px 0 8px;
+    font-size: 14px;
+  }
+
+  .openingSentence {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
+@media (max-width: 359px) {
+  .container {
+    margin: 0 12px;
+  }
+}

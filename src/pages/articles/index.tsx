@@ -118,10 +118,10 @@ export default function Home({ initialArticles, hasMore: initialHasMore, nextCur
                   <h3 className={styles.postTitle}> 
                     {article.title}
                   </h3>
-                  <p className={styles.postDescription}>
+                  <p className={`${styles.postDescription} ${styles.postDate}`}>
                     {article.date}
                   </p>
-                  <p className={styles.postDescription}>
+                  <p className={`${styles.postDescription} ${styles.openingSentence}`}>
                     {article.openingSentence}
                   </p>
                 </Link>
