@@ -11,7 +11,7 @@ import {
 import styles from '../../styles/articles/index.module.css'
 import Footer from '../../components/Footer'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { InferGetStaticPropsType } from 'next'
 import Link from 'next/link'
 
@@ -78,27 +78,47 @@ export default function Home({ initialArticles, hasMore: initialHasMore, nextCur
   const [articles, setArticles] = useState<ArticleData[]>(initialArticles)
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [nextCursor, setNextCursor] = useState(initialNextCursor)
-  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const loadingRef = useRef(false)
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
-  const loadMoreArticles = async () => {
-    if (loading || !hasMore) return
-    
-    setLoading(true)
+  const loadMoreArticles = useCallback(async () => {
+    if (loadingRef.current) return
+
+    loadingRef.current = true
+    setFailed(false)
     try {
       const response = await fetch(`/api/articles/more?cursor=${nextCursor || ''}`)
+      if (!response.ok) throw new Error(`Unexpected status: ${response.status}`)
       const data = await response.json()
-      
-      if (data.articles) {
-        setArticles(prev => [...prev, ...data.articles])
-        setHasMore(data.hasMore)
-        setNextCursor(data.nextCursor)
-      }
+
+      setArticles(prev => [...prev, ...data.articles])
+      setHasMore(data.hasMore)
+      setNextCursor(data.nextCursor)
     } catch (error) {
       console.error('Error loading more articles:', error)
+      setFailed(true)
     } finally {
-      setLoading(false)
+      loadingRef.current = false
     }
-  }
+  }, [nextCursor])
+
+  // 一覧の末尾が近づいたら続きを読み込む。読み込むたびに監視し直すので、
+  // 追加後も末尾が画面の近くにあれば続けて読み込まれる
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    // 失敗したときは自動で繰り返さず、再読み込みボタンを待つ
+    if (!sentinel || !hasMore || failed) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadMoreArticles()
+      },
+      { rootMargin: '0px 0px 800px 0px' }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasMore, failed, loadMoreArticles])
 
   return (
     <>
@@ -130,16 +150,18 @@ export default function Home({ initialArticles, hasMore: initialHasMore, nextCur
           })}
         </ol>
         
-        {/* もっと読むボタン */}
         {hasMore && (
-          <div className={styles.loadMore}>
-            <button 
-              onClick={loadMoreArticles}
-              disabled={loading}
-              className={styles.loadMoreButton}
-            >
-              {loading ? '読み込み中' : 'もっと読む'}
-            </button>
+          <div ref={sentinelRef} className={styles.loadMore} role="status">
+            {failed ? (
+              <>
+                <p>続きを読み込めませんでした</p>
+                <button onClick={loadMoreArticles} className={styles.retryButton}>
+                  再読み込み
+                </button>
+              </>
+            ) : (
+              <p>読み込み中</p>
+            )}
           </div>
         )}
       </main>
