@@ -20,6 +20,7 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
+  word-break: auto-phrase;
 }
 
 @media (min-width: 768px) {

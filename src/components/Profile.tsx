@@ -14,8 +14,8 @@ export default function Profile() {
       />
       <div>
         <h1 className={styles.name}>蔀（しとみ）</h1>
-        <p className={styles.introduction}>
-          Flutter / iOSのモバイルエンジニア。個人でもアプリとWebサービスを作っています。
+        <p lang="ja" className={styles.introduction}>
+          本業はモバイルエンジニア。このサイトで個人開発、登壇、記事執筆などをまとめています。
         </p>
         <OtherSites />
       </div>
