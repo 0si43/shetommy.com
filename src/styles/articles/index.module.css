@@ -20,10 +20,11 @@
   }
 }
 
- .container h2 {
-  padding-bottom: 20px;
+.container h2 {
+  margin: 32px 0 8px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--shadow-color);
-  font-size: 16px;
+  font-size: 24px;
 }
 
 .posts {
@@ -32,21 +33,36 @@
   padding: 0;
 }
 
+/* ホバー時の影に余白を持たせつつ、文字の左端は見出しにそろえる */
 .post {
-  padding: 8px;
-  margin: 0 0 16px 0;
+  padding: 16px;
+  margin: 0 -16px 8px;
   border-radius: 8px;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .postTitle {
-  font-size: 24px;
+  font-size: 20px;
+  line-height: 1.4;
   margin: 0;
 }
 
 .postDescription {
   color: var(--sub-text-color);
-  margin: 0 0 8px 0;
+}
+
+.postDate {
+  margin: 4px 0 8px;
+  font-size: 14px;
+}
+
+.openingSentence {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .post:hover {
@@ -85,7 +101,7 @@
   cursor: not-allowed;
 }
 
-/* スマホでは左端をヘッダーのロゴにそろえ、抜粋を3行までにする */
+/* スマホでは左端をヘッダーのロゴにそろえる */
 @media (max-width: 767px) {
   .container {
     margin: 0 16px;
@@ -93,7 +109,6 @@
 
   .container h2 {
     margin: 24px 0 0;
-    padding-bottom: 12px;
     font-size: 20px;
   }
 
@@ -104,22 +119,10 @@
 
   .postTitle {
     font-size: 18px;
-    line-height: 1.4;
-  }
-
-  .postDate {
-    margin: 4px 0 8px;
-    font-size: 14px;
   }
 
   .openingSentence {
-    display: -webkit-box;
-    margin: 0;
-    overflow: hidden;
     font-size: 15px;
-    line-height: 1.6;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
   }
 }
 
