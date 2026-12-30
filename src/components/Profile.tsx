@@ -14,11 +14,8 @@ export default function Profile() {
       />
       <div>
         <h1 className={styles.name}>蔀（しとみ）</h1>
-        <p lang="ja" className={styles.lead}>
-          アプリやWebサービスを、ひたすら作っています。
-        </p>
-        <p className={styles.introduction}>
-          累計10万ダウンロードのノートアプリ「Pieces of Paper」などを公開中。2009年からブログも書いています。作ったもの、書いたもの、話したことをここにまとめています。
+        <p lang="ja" className={styles.introduction}>
+          本業はモバイルエンジニア。このサイトで個人開発、登壇、記事執筆などをまとめています。
         </p>
         <OtherSites />
       </div>

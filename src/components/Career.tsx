@@ -17,8 +17,13 @@ export default function Career() {
             <th>Role</th>
           </tr>
           <tr>
-            <td>2025</td>
+            <td>2026</td>
             <td>-</td>
+            <td>テックリード</td>
+          </tr>
+          <tr>
+            <td>2025</td>
+            <td>2026</td>
             <td>モバイルエンジニア(Flutter)</td>
           </tr>
           <tr>
