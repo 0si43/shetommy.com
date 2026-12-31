@@ -11,9 +11,10 @@ import {
 import styles from '../../styles/articles/index.module.css'
 import Footer from '../../components/Footer'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { InferGetStaticPropsType } from 'next'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 
 
 export const databaseId = process.env.NOTION_DATABASE_ID
@@ -29,6 +30,24 @@ type ArticleData = {
   date: string
   openingSentence: string
 }
+
+type SavedList = {
+  articles: ArticleData[]
+  hasMore: boolean
+  nextCursor: string | null
+  scrollY: number
+}
+
+/// 一覧を離れたときの状態。ブラウザの履歴ごとに分けるので、「戻る」では復元され、
+/// リンクから開き直したときは最初から表示される
+const savedLists = new Map<string, SavedList>()
+
+/// 今の履歴を表すキー。Next.jsが履歴ごとに割り当てている
+const getHistoryKey = (): string | undefined =>
+  typeof window === 'undefined' ? undefined : window.history.state?.key
+
+// サーバーでuseLayoutEffectを使うと警告が出る
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 type Props = InferGetStaticPropsType<typeof getStaticProps>
 
@@ -75,12 +94,30 @@ export const getStaticProps = async () => {
 }
 
 export default function Home({ initialArticles, hasMore: initialHasMore, nextCursor: initialNextCursor }: Props) {
-  const [articles, setArticles] = useState<ArticleData[]>(initialArticles)
-  const [hasMore, setHasMore] = useState(initialHasMore)
-  const [nextCursor, setNextCursor] = useState(initialNextCursor)
+  const router = useRouter()
+  const [saved] = useState(() => savedLists.get(getHistoryKey() ?? ''))
+  const [articles, setArticles] = useState<ArticleData[]>(saved?.articles ?? initialArticles)
+  const [hasMore, setHasMore] = useState(saved?.hasMore ?? initialHasMore)
+  const [nextCursor, setNextCursor] = useState(saved ? saved.nextCursor : initialNextCursor)
   const [failed, setFailed] = useState(false)
   const loadingRef = useRef(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const historyKeyRef = useRef<string>()
+
+  useBrowserLayoutEffect(() => {
+    historyKeyRef.current = getHistoryKey()
+    // Next.jsが表示の直後に先頭へスクロールするので、その後に元の位置へ戻す
+    if (saved) queueMicrotask(() => window.scrollTo(0, saved.scrollY))
+  }, [saved])
+
+  useEffect(() => {
+    const saveList = () => {
+      const key = historyKeyRef.current
+      if (key) savedLists.set(key, { articles, hasMore, nextCursor, scrollY: window.scrollY })
+    }
+    router.events.on('routeChangeStart', saveList)
+    return () => router.events.off('routeChangeStart', saveList)
+  }, [router.events, articles, hasMore, nextCursor])
 
   const loadMoreArticles = useCallback(async () => {
     if (loadingRef.current) return
