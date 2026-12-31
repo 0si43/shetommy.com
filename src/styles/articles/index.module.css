@@ -76,11 +76,18 @@
 
 .loadMore {
   display: flex;
-  justify-content: center;
-  margin: 16px 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  font-size: 14px;
 }
 
-.loadMoreButton {
+.loadMore p {
+  margin: 0;
+}
+
+.retryButton {
   padding: 8px 16px;
   color: var(--primary-text-color);
   border: 1px solid var(--border-color);
@@ -91,14 +98,9 @@
   transition: all 0.2s ease;
 }
 
-.loadMoreButton:hover {
+.retryButton:hover {
   box-shadow: 0 4px 12px var(--hover-shadow-color);
   transform: translateY(-2px);
-}
-
-.loadMoreButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* スマホでは左端をヘッダーのロゴにそろえる */

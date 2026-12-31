@@ -11,9 +11,10 @@ import {
 import styles from '../../styles/articles/index.module.css'
 import Footer from '../../components/Footer'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { InferGetStaticPropsType } from 'next'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 
 
 export const databaseId = process.env.NOTION_DATABASE_ID
@@ -29,6 +30,24 @@ type ArticleData = {
   date: string
   openingSentence: string
 }
+
+type SavedList = {
+  articles: ArticleData[]
+  hasMore: boolean
+  nextCursor: string | null
+  scrollY: number
+}
+
+/// 一覧を離れたときの状態。ブラウザの履歴ごとに分けるので、「戻る」では復元され、
+/// リンクから開き直したときは最初から表示される
+const savedLists = new Map<string, SavedList>()
+
+/// 今の履歴を表すキー。Next.jsが履歴ごとに割り当てている
+const getHistoryKey = (): string | undefined =>
+  typeof window === 'undefined' ? undefined : window.history.state?.key
+
+// サーバーでuseLayoutEffectを使うと警告が出る
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 type Props = InferGetStaticPropsType<typeof getStaticProps>
 
@@ -75,30 +94,68 @@ export const getStaticProps = async () => {
 }
 
 export default function Home({ initialArticles, hasMore: initialHasMore, nextCursor: initialNextCursor }: Props) {
-  const [articles, setArticles] = useState<ArticleData[]>(initialArticles)
-  const [hasMore, setHasMore] = useState(initialHasMore)
-  const [nextCursor, setNextCursor] = useState(initialNextCursor)
-  const [loading, setLoading] = useState(false)
+  const router = useRouter()
+  const [saved] = useState(() => savedLists.get(getHistoryKey() ?? ''))
+  const [articles, setArticles] = useState<ArticleData[]>(saved?.articles ?? initialArticles)
+  const [hasMore, setHasMore] = useState(saved?.hasMore ?? initialHasMore)
+  const [nextCursor, setNextCursor] = useState(saved ? saved.nextCursor : initialNextCursor)
+  const [failed, setFailed] = useState(false)
+  const loadingRef = useRef(false)
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const historyKeyRef = useRef<string>()
 
-  const loadMoreArticles = async () => {
-    if (loading || !hasMore) return
-    
-    setLoading(true)
+  useBrowserLayoutEffect(() => {
+    historyKeyRef.current = getHistoryKey()
+    // Next.jsが表示の直後に先頭へスクロールするので、その後に元の位置へ戻す
+    if (saved) queueMicrotask(() => window.scrollTo(0, saved.scrollY))
+  }, [saved])
+
+  useEffect(() => {
+    const saveList = () => {
+      const key = historyKeyRef.current
+      if (key) savedLists.set(key, { articles, hasMore, nextCursor, scrollY: window.scrollY })
+    }
+    router.events.on('routeChangeStart', saveList)
+    return () => router.events.off('routeChangeStart', saveList)
+  }, [router.events, articles, hasMore, nextCursor])
+
+  const loadMoreArticles = useCallback(async () => {
+    if (loadingRef.current) return
+
+    loadingRef.current = true
+    setFailed(false)
     try {
       const response = await fetch(`/api/articles/more?cursor=${nextCursor || ''}`)
+      if (!response.ok) throw new Error(`Unexpected status: ${response.status}`)
       const data = await response.json()
-      
-      if (data.articles) {
-        setArticles(prev => [...prev, ...data.articles])
-        setHasMore(data.hasMore)
-        setNextCursor(data.nextCursor)
-      }
+
+      setArticles(prev => [...prev, ...data.articles])
+      setHasMore(data.hasMore)
+      setNextCursor(data.nextCursor)
     } catch (error) {
       console.error('Error loading more articles:', error)
+      setFailed(true)
     } finally {
-      setLoading(false)
+      loadingRef.current = false
     }
-  }
+  }, [nextCursor])
+
+  // 一覧の末尾が近づいたら続きを読み込む。読み込むたびに監視し直すので、
+  // 追加後も末尾が画面の近くにあれば続けて読み込まれる
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    // 失敗したときは自動で繰り返さず、再読み込みボタンを待つ
+    if (!sentinel || !hasMore || failed) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadMoreArticles()
+      },
+      { rootMargin: '0px 0px 800px 0px' }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasMore, failed, loadMoreArticles])
 
   return (
     <>
@@ -130,16 +187,18 @@ export default function Home({ initialArticles, hasMore: initialHasMore, nextCur
           })}
         </ol>
         
-        {/* もっと読むボタン */}
         {hasMore && (
-          <div className={styles.loadMore}>
-            <button 
-              onClick={loadMoreArticles}
-              disabled={loading}
-              className={styles.loadMoreButton}
-            >
-              {loading ? '読み込み中' : 'もっと読む'}
-            </button>
+          <div ref={sentinelRef} className={styles.loadMore} role="status">
+            {failed ? (
+              <>
+                <p>続きを読み込めませんでした</p>
+                <button onClick={loadMoreArticles} className={styles.retryButton}>
+                  再読み込み
+                </button>
+              </>
+            ) : (
+              <p>読み込み中</p>
+            )}
           </div>
         )}
       </main>
