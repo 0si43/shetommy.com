@@ -4,6 +4,7 @@ import Twitter from '../svgs/twitter'
 import GitHub from '../svgs/github'
 import Zenn from '../svgs/zenn'
 import Note from '../svgs/note'
+import Mail from '../svgs/mail'
 
 const otherSites = [
   {
@@ -25,6 +26,11 @@ const otherSites = [
     Svg: Note,
     alt: 'note icon',
     link: 'https://note.com/st43',
+  },
+  {
+    Svg: Mail,
+    alt: 'mail icon',
+    link: 'mailto:shetommy43@gmail.com',
   },
 ]
 
